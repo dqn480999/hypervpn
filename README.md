@@ -27,6 +27,10 @@ English.
 | Windows 10/11 x64 | `release/HyperVPN-1.0.0-windows-x64.zip` |
 | Linux x86-64, Qt 6 | `release/HyperVPN-1.0.0-linux-x64.tar.gz` |
 
+Direct files: [Windows .exe](https://github.com/dqn480999/hypervpn/releases/download/v1.0.0/HyperVPN-1.0.0-windows-x64.exe),
+[wintun.dll](https://github.com/dqn480999/hypervpn/releases/download/v1.0.0/wintun.dll),
+[Linux binary](https://github.com/dqn480999/hypervpn/releases/download/v1.0.0/HyperVPN-1.0.0-linux-x64).
+
 Every release also has a SHA-256 list. Verify it before running a binary.
 
 ## Connect
