@@ -33,7 +33,7 @@ Requirements: x86-64 Linux, Qt 6 Widgets, libsodium, and root access for the
 TUN setup.
 
 ```bash
-tar xzf HyperVPN-1.0.2-linux-x64.tar.gz
+tar xzf HyperVPN-1.0.3-linux-x64.tar.gz
 cd linux
 ./hvpn-client
 ```

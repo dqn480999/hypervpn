@@ -79,6 +79,17 @@ static double kbps_to_bps(uint32_t kbps) {
     return static_cast<double>(kbps) * 125.0;
 }
 
+static std::string friendly_connect_error(const std::string& raw) {
+    std::string e = lower(raw);
+    if (e.find("certificate") != std::string::npos) return "relay certificate verification failed";
+    if (e.find("unexpected eof") != std::string::npos || e.find("closed") != std::string::npos ||
+        e.find("reset") != std::string::npos) return "relay closed the connection";
+    if (e.find("refused") != std::string::npos || e.find("timeout") != std::string::npos ||
+        e.find("timed out") != std::string::npos || e.find("in progress") != std::string::npos ||
+        e.find("unreachable") != std::string::npos) return "relay is unreachable";
+    return "relay is unreachable";
+}
+
 static std::string derive_login(const Identity& id) {
     std::vector<uint8_t> h;
     hash_parts(h, {std::span<const uint8_t>(id.pk.data(), id.pk.size())});
@@ -251,21 +262,19 @@ std::shared_ptr<ClientEngine::Conn> ClientEngine::connect_and_auth(std::string& 
     topt.ca_file = cfg_.ca_file;
     topt.insecure = cfg_.insecure;
     topt.pin_sha256 = cfg_.pin_sha256;
-    std::vector<std::string> hosts;
-    std::string lan;
-    if (udp_discover_lan(cfg_.port, lan, 350) && !lan.empty()) hosts.push_back(lan);
-    if (hosts.empty() || hosts.front() != cfg_.server) hosts.push_back(cfg_.server);
-    if (cfg_.server != "127.0.0.1" && cfg_.server != "localhost") hosts.push_back("127.0.0.1");
     TlsConnection* raw = nullptr;
     std::string last_error;
-    for (const auto& h : hosts) {
-        std::string e;
-        raw = TlsConnection::connect(h, cfg_.port, topt, e, cfg_.server);
-        if (raw) break;
-        last_error = h + ": " + e;
+    raw = TlsConnection::connect(cfg_.server, cfg_.port, topt, last_error, cfg_.server);
+    if (!raw) {
+        std::string lan;
+        if (udp_discover_lan(cfg_.port, lan, 350) && !lan.empty() && lan != cfg_.server) {
+            std::string local_error;
+            raw = TlsConnection::connect(lan, cfg_.port, topt, local_error, cfg_.server);
+            if (!raw) last_error = local_error;
+        }
     }
     if (!raw) {
-        err = last_error.empty() ? "connection failed" : last_error;
+        err = friendly_connect_error(last_error);
         return nullptr;
     }
     std::shared_ptr<TlsConnection> tls(raw);

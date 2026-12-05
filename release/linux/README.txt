@@ -1,4 +1,4 @@
-HyperVPN client 1.0.2
+HyperVPN client 1.0.3
 =====================
 
 A private LAN client for small groups. The relay address is built into the
