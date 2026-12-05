@@ -1,17 +1,14 @@
 # Client guide
 
-## Server settings
+## Connection fields
 
-The client ships with fixed settings:
+The relay address is compiled in and hidden. The window only asks for:
 
-```
-host:    daqn4809aa.ru
-port:    2053
-network: main
-```
+- **Network**: the name given by the network owner.
+- **Password**: the network password.
 
-There is no server list and no port field. If the operator changes the relay,
-a new client build is published.
+No account is created. The client derives a stable login from its local
+Ed25519 identity and keeps it across restarts.
 
 ## Windows
 
@@ -20,7 +17,7 @@ Requirements: Windows 10 or 11, 64-bit, administrator rights.
 1. Extract the whole archive, not only the executable.
 2. Confirm that `hvpn-client.exe` and `wintun.dll` are in the same folder.
 3. Run `hvpn-client.exe`. Accept the elevation prompt.
-4. Enter a unique login and the network password.
+4. Enter the network name and the network password.
 5. Press the connect button.
 
 The client creates a network adapter named `hvpn`, assigns a `10.77.x.y`
@@ -36,7 +33,7 @@ Requirements: x86-64 Linux, Qt 6 Widgets, libsodium, and root access for the
 TUN setup.
 
 ```bash
-tar xzf HyperVPN-1.0.0-linux-x64.tar.gz
+tar xzf HyperVPN-1.0.1-linux-x64.tar.gz
 cd linux
 sudo -E ./hvpn-client
 ```
@@ -52,13 +49,12 @@ limited broadcast through the tunnel.
 
 Fields:
 
-- **Login**: unique inside the network. Use letters, digits, `_`, `-`, and
-  `.`, up to 32 characters.
-- **Password**: the network password from the operator. It is not stored on
-  disk.
+- **Network**: the network name from the operator, for example `main`.
+- **Password**: the network password. It is not stored on disk.
 
-The server keeps the IP address tied to the login. Reconnecting normally
-returns the same `10.77.x.y` address.
+The login is generated from the local Ed25519 key and is stable for this
+installation. The server keeps the IP address tied to that login.
+Reconnecting normally returns the same `10.77.x.y` address.
 
 ## Peers
 
@@ -115,16 +111,16 @@ The network password is never written to these files.
 
 ### Cannot connect
 
-- Confirm the client is version 1.0.0 or newer.
-- Confirm the relay is online and TCP port 2053 is open.
+- Confirm the network name and password with the owner.
+- Confirm the relay is online.
 - Check the system clock. TLS certificate checks fail when the clock is far
   off.
-- Try another network if the current one blocks unusual ports.
+- Try another network if the current one blocks the connection.
 
 ### Connected, but peers do not appear
 
 - Every member must use the same network name and password.
-- The login must be unique.
+- Each installation has a distinct local identity.
 - Wait for the peer list to refresh, or reconnect.
 
 ### Connected, but the game does not see the host

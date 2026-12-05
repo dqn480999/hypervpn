@@ -2,14 +2,11 @@
 
 ## The client cannot reach the server
 
-Test the port from another network:
+Confirm the network name and password with the owner. The relay address and
+port are built into the client and are not configurable from the window.
 
-```bash
-nc -vz daqn4809aa.ru 2053
-```
-
-If it fails, the relay is stopped or TCP 2053 is not forwarded. The client
-uses only this port and only TCP.
+If other members are also offline, the relay is stopped or its port is not
+forwarded. The client uses a single TCP port.
 
 ## TLS errors
 

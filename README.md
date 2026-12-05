@@ -3,16 +3,12 @@
 A desktop client for a small private LAN over the internet. It is built for
 players who want a fixed, self-hosted relay instead of a public VPN service.
 
-The server address and port are compiled into the client:
+The relay address is compiled into the client and is not shown in the
+interface. You only enter the network name and the password from the network
+owner. The login is generated automatically from the local identity, so there
+is no account to create.
 
-```
-daqn4809aa.ru:2053
-network: main
-```
-
-You only choose a login and enter the network password. The login must be
-unique inside the network. The client does not ask for a server, port, region,
-or protocol.
+The client does not ask for a server, port, region, or protocol.
 
 The desktop interface is currently in Russian. This documentation is in
 English.
@@ -24,12 +20,12 @@ English.
 
 | Platform | Package |
 | --- | --- |
-| Windows 10/11 x64 | `release/HyperVPN-1.0.0-windows-x64.zip` |
-| Linux x86-64, Qt 6 | `release/HyperVPN-1.0.0-linux-x64.tar.gz` |
+| Windows 10/11 x64 | `release/HyperVPN-1.0.1-windows-x64.zip` |
+| Linux x86-64, Qt 6 | `release/HyperVPN-1.0.1-linux-x64.tar.gz` |
 
-Direct files: [Windows .exe](https://github.com/dqn480999/hypervpn/releases/download/v1.0.0/HyperVPN-1.0.0-windows-x64.exe),
-[wintun.dll](https://github.com/dqn480999/hypervpn/releases/download/v1.0.0/wintun.dll),
-[Linux binary](https://github.com/dqn480999/hypervpn/releases/download/v1.0.0/HyperVPN-1.0.0-linux-x64).
+Direct files: [Windows .exe](https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/HyperVPN-1.0.1-windows-x64.exe),
+[wintun.dll](https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/wintun.dll),
+[Linux binary](https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/HyperVPN-1.0.1-linux-x64).
 
 Every release also has a SHA-256 list. Verify it before running a binary.
 
@@ -40,13 +36,13 @@ Every release also has a SHA-256 list. Verify it before running a binary.
 1. Unpack the archive. Keep `wintun.dll` next to `hvpn-client.exe`.
 2. Start `hvpn-client.exe` as administrator. Windows asks for elevation
    because the client creates a virtual adapter and routes.
-3. Enter your login and the network password.
+3. Enter the network name and password from the owner.
 4. Press connect.
 
 ### Linux
 
 ```bash
-tar xzf HyperVPN-1.0.0-linux-x64.tar.gz
+tar xzf HyperVPN-1.0.1-linux-x64.tar.gz
 cd linux
 sudo -E ./hvpn-client
 ```
@@ -60,7 +56,8 @@ use that member's virtual address.
 
 ## Features
 
-- One fixed server, one fixed port, no server picker.
+- One fixed relay, no server picker.
+- Only the network name and password are entered.
 - Virtual IPv4 addresses from `10.77.0.0/16`.
 - Peer list with virtual IP, round-trip time, and traffic counters.
 - Upload and download limits in kbps. The default is 10,000 kbps in each
@@ -119,8 +116,8 @@ driver and the normal Windows system DLLs.
 
 ```
 release/
-├── HyperVPN-1.0.0-windows-x64.zip
-├── HyperVPN-1.0.0-linux-x64.tar.gz
+├── HyperVPN-1.0.1-windows-x64.zip
+├── HyperVPN-1.0.1-linux-x64.tar.gz
 ├── SHA256SUMS.txt
 ├── README.txt
 ├── DISCLAIMER.txt

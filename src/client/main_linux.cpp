@@ -109,19 +109,17 @@ private:
         auto* conn_layout = new QHBoxLayout(conn_box);
         auto* left = new QFormLayout;
         auto* right = new QFormLayout;
-        auto* endpoint = new QLabel(QString::fromLatin1(kServerHost) + ":" + QString::number(kServerPort));
-        endpoint->setStyleSheet("color:#7fd1ff;font-weight:600");
         network_ = new QLineEdit(QString::fromLatin1(kDefaultNetwork));
-        network_->setReadOnly(true);
-        const char* env_user = std::getenv("SUDO_USER");
-        if (!env_user || !*env_user) env_user = std::getenv("USER");
-        login_ = new QLineEdit(QString::fromLocal8Bit(env_user && *env_user ? env_user : "player"));
+        network_->setPlaceholderText("имя сети");
         password_ = new QLineEdit;
         password_->setEchoMode(QLineEdit::Password);
-        left->addRow("Сервер", endpoint);
+        password_->setPlaceholderText("пароль сети");
         left->addRow("Сеть", network_);
-        right->addRow("Логин", login_);
-        right->addRow("Пароль", password_);
+        left->addRow("Пароль", password_);
+        auto* conn_hint = new QLabel("Имя сети и пароль выдаёт владелец сети.\nЛогин создаётся автоматически.");
+        conn_hint->setWordWrap(true);
+        conn_hint->setStyleSheet("color:#5b6b7e;font-size:11px");
+        left->addRow(conn_hint);
         connect_ = new QPushButton("Подключиться");
         connect(connect_, &QPushButton::clicked, this, [this] { toggle_connection(); });
         connect_->setMinimumHeight(38);
@@ -220,14 +218,14 @@ private:
 
     void load_settings() {
         QSettings settings(data_dir_ + "/client.ini", QSettings::IniFormat);
-        login_->setText(settings.value("login", login_->text()).toString());
+        network_->setText(settings.value("network", network_->text()).toString());
         up_->setValue(settings.value("up", 10000).toInt());
         down_->setValue(settings.value("down", 10000).toInt());
     }
 
     void save_settings() {
         QSettings settings(data_dir_ + "/client.ini", QSettings::IniFormat);
-        settings.setValue("login", login_->text());
+        settings.setValue("network", network_->text());
         settings.setValue("up", up_->value());
         settings.setValue("down", down_->value());
     }
@@ -274,16 +272,15 @@ private:
         ClientConfig cfg;
         cfg.server = kServerHost;
         cfg.port = kServerPort;
-        cfg.network = kDefaultNetwork;
-        cfg.login = login_->text().trimmed().toStdString();
+        cfg.network = network_->text().trimmed().toStdString();
         cfg.password = password_->text().toStdString();
         cfg.up_kbps = static_cast<uint32_t>(up_->value());
         cfg.down_kbps = static_cast<uint32_t>(down_->value());
         cfg.no_tun = no_tun_;
         cfg.identity_path = (data_dir_ + "/identity.key").toStdString();
         cfg.known_peers_path = (data_dir_ + "/known_peers").toStdString();
-        if (cfg.login.empty() || cfg.password.empty()) {
-            QMessageBox::warning(this, "Проверьте поля", "Логин и пароль обязательны.");
+        if (cfg.network.empty() || cfg.password.empty()) {
+            QMessageBox::warning(this, "Проверьте поля", "Имя сети и пароль обязательны.");
             return;
         }
         save_settings();
@@ -354,7 +351,6 @@ private:
     QString data_dir_;
     ClientEngine engine_;
     QLineEdit* network_ = nullptr;
-    QLineEdit* login_ = nullptr;
     QLineEdit* password_ = nullptr;
     QSpinBox* up_ = nullptr;
     QSpinBox* down_ = nullptr;

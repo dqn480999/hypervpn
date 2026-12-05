@@ -22,7 +22,6 @@ using namespace hvpn;
 #endif
 
 static constexpr int IDC_NETWORK = 1003;
-static constexpr int IDC_LOGIN = 1004;
 static constexpr int IDC_PASSWORD = 1005;
 static constexpr int IDC_CONNECT = 1006;
 static constexpr int IDC_LIST = 1007;
@@ -102,9 +101,7 @@ static void append_log(HWND edit, const std::wstring& line) {
 }
 
 struct App {
-    HWND endpoint = nullptr;
     HWND network = nullptr;
-    HWND login = nullptr;
     HWND password = nullptr;
     HWND connect = nullptr;
     HWND list = nullptr;
@@ -120,7 +117,6 @@ struct App {
     HWND hint = nullptr;
     HWND title = nullptr;
     HWND lbl_network = nullptr;
-    HWND lbl_login = nullptr;
     HWND lbl_password = nullptr;
     HWND lbl_up = nullptr;
     HWND lbl_down = nullptr;
@@ -141,10 +137,10 @@ struct App {
 
 static void save_settings(App* app) {
     std::wstring ini = ini_path();
-    std::wstring login = get_text(app->login);
+    std::wstring network = get_text(app->network);
     std::wstring up = get_text(app->up);
     std::wstring down = get_text(app->down);
-    WritePrivateProfileStringW(L"client", L"login", login.c_str(), ini.c_str());
+    WritePrivateProfileStringW(L"client", L"network", network.c_str(), ini.c_str());
     WritePrivateProfileStringW(L"client", L"up", up.c_str(), ini.c_str());
     WritePrivateProfileStringW(L"client", L"down", down.c_str(), ini.c_str());
 }
@@ -152,8 +148,8 @@ static void save_settings(App* app) {
 static void load_settings(App* app) {
     std::wstring ini = ini_path();
     wchar_t buf[512];
-    GetPrivateProfileStringW(L"client", L"login", L"player", buf, 512, ini.c_str());
-    SetWindowTextW(app->login, buf);
+    GetPrivateProfileStringW(L"client", L"network", L"main", buf, 512, ini.c_str());
+    SetWindowTextW(app->network, buf);
     GetPrivateProfileStringW(L"client", L"up", L"10000", buf, 512, ini.c_str());
     SetWindowTextW(app->up, buf);
     GetPrivateProfileStringW(L"client", L"down", L"10000", buf, 512, ini.c_str());
@@ -190,8 +186,7 @@ static void toggle_connection(App* app) {
     ClientConfig cfg;
     cfg.server = kServerHost;
     cfg.port = kServerPort;
-    cfg.network = kDefaultNetwork;
-    cfg.login = narrow(get_text(app->login));
+    cfg.network = narrow(get_text(app->network));
     cfg.password = narrow(get_text(app->password));
     cfg.up_kbps = static_cast<uint32_t>(std::atoi(narrow(get_text(app->up)).c_str()));
     cfg.down_kbps = static_cast<uint32_t>(std::atoi(narrow(get_text(app->down)).c_str()));
@@ -200,8 +195,8 @@ static void toggle_connection(App* app) {
     std::wstring dir = appdata_dir();
     cfg.identity_path = narrow(dir + L"\\identity.key");
     cfg.known_peers_path = narrow(dir + L"\\known_peers");
-    if (cfg.login.empty() || cfg.password.empty()) {
-        MessageBoxW(nullptr, L"Заполните логин и пароль.", L"HyperVPN", MB_ICONWARNING);
+    if (cfg.network.empty() || cfg.password.empty()) {
+        MessageBoxW(nullptr, L"Заполните имя сети и пароль.", L"HyperVPN", MB_ICONWARNING);
         return;
     }
     save_settings(app);
@@ -277,19 +272,16 @@ static void layout(App* app, HWND hwnd) {
     MoveWindow(app->title, pad, 10, 260, 30, TRUE);
     int top = 46;
     MoveWindow(GetDlgItem(hwnd, 2000), pad, top, w - pad * 2, 118, TRUE);
-    MoveWindow(app->lbl_network, pad + 320, top + 30, 44, 20, TRUE);
-    MoveWindow(app->lbl_login, pad + 500, top + 30, 52, 20, TRUE);
-    MoveWindow(app->lbl_password, pad + 10, top + 66, 64, 20, TRUE);
-    MoveWindow(app->lbl_up, pad + 320, top + 66, 42, 20, TRUE);
-    MoveWindow(app->lbl_down, pad + 452, top + 66, 42, 20, TRUE);
-    MoveWindow(app->endpoint, pad + 70, top + 27, 230, 22, TRUE);
-    MoveWindow(app->network, pad + 366, top + 26, 116, 26, TRUE);
-    MoveWindow(app->login, pad + 556, top + 26, 130, 26, TRUE);
-    MoveWindow(app->password, pad + 78, top + 62, 210, 26, TRUE);
-    MoveWindow(app->up, pad + 366, top + 62, 78, 26, TRUE);
-    MoveWindow(app->down, pad + 498, top + 62, 78, 26, TRUE);
+    MoveWindow(app->lbl_network, pad + 10, top + 30, 44, 20, TRUE);
+    MoveWindow(app->lbl_password, pad + 360, top + 30, 62, 20, TRUE);
+    MoveWindow(app->lbl_up, pad + 10, top + 66, 54, 20, TRUE);
+    MoveWindow(app->lbl_down, pad + 190, top + 66, 42, 20, TRUE);
+    MoveWindow(app->network, pad + 58, top + 26, 270, 26, TRUE);
+    MoveWindow(app->password, pad + 426, top + 26, 260, 26, TRUE);
+    MoveWindow(app->up, pad + 68, top + 62, 90, 26, TRUE);
+    MoveWindow(app->down, pad + 238, top + 62, 90, 26, TRUE);
     MoveWindow(app->connect, w - pad - 170, top + 58, 160, 34, TRUE);
-    MoveWindow(app->hint, pad + 596, top + 66, 190, 24, TRUE);
+    MoveWindow(app->hint, pad + 360, top + 66, 250, 24, TRUE);
 
     int stats = 178;
     MoveWindow(app->ip, pad + 10, stats, 190, 24, TRUE);
@@ -327,13 +319,9 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             app->title = make_label(hwnd, L"HYPERVPN", app->big);
             CreateWindowExW(0, L"BUTTON", L"Подключение", WS_CHILD | WS_VISIBLE | BS_GROUPBOX,
                             0, 0, 100, 100, hwnd, reinterpret_cast<HMENU>(2000), nullptr, nullptr);
-            std::wstring endpoint_text = widen(std::string(kServerHost) + ":" + std::to_string(kServerPort));
-            app->endpoint = make_label(hwnd, endpoint_text.c_str(), app->font);
             app->lbl_network = make_label(hwnd, L"Сеть", app->small);
-            app->network = make_edit(hwnd, reinterpret_cast<HMENU>(IDC_NETWORK), ES_READONLY, app->font);
+            app->network = make_edit(hwnd, reinterpret_cast<HMENU>(IDC_NETWORK), 0, app->font);
             SetWindowTextW(app->network, widen(kDefaultNetwork).c_str());
-            app->lbl_login = make_label(hwnd, L"Логин", app->small);
-            app->login = make_edit(hwnd, reinterpret_cast<HMENU>(IDC_LOGIN), 0, app->font);
             app->lbl_password = make_label(hwnd, L"Пароль", app->small);
             app->password = make_edit(hwnd, reinterpret_cast<HMENU>(IDC_PASSWORD), ES_PASSWORD, app->font);
             app->lbl_up = make_label(hwnd, L"Отдача", app->small);

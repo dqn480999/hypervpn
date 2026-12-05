@@ -70,8 +70,8 @@ int main(int argc, char** argv) {
             return 0;
         }
     }
-    if (cfg.server.empty() || cfg.network.empty() || cfg.login.empty()) {
-        std::cerr << "server, network and login are required\n";
+    if (cfg.server.empty() || cfg.network.empty()) {
+        std::cerr << "server and network are required\n";
         return 1;
     }
     if (cfg.password.empty()) {

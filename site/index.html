@@ -29,24 +29,24 @@
 <main>
   <div class="wrap hero">
     <div>
-      <span class="badge">Client 1.0.0</span>
+      <span class="badge">Client 1.0.1</span>
       <h1>Your private LAN,<br><em>on a relay you control.</em></h1>
       <p class="lede">
         HyperVPN gives a small group of players a shared IPv4 network over the
         internet. One fixed relay, virtual addresses, encrypted peer traffic,
-        and a plain desktop window. No server picker, no accounts, no extra
-        services.
+        and a plain desktop window. Only the network name and password are
+        entered; there is no account and no server picker.
       </p>
       <div class="actions">
-        <a class="btn primary" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.0-windows-x64.zip">Download for Windows</a>
-        <a class="btn ghost" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.0-linux-x64.tar.gz">Download for Linux</a>
+        <a class="btn primary" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.1-windows-x64.zip">Download for Windows</a>
+        <a class="btn ghost" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.1-linux-x64.tar.gz">Download for Linux</a>
         <a class="btn ghost" href="docs.html">Read the guide</a>
       </div>
-      <p class="meta">Relay <code>daqn4809aa.ru:2053</code> · network <code>main</code> · TCP only · IPv4</p>
+      <p class="meta">Network name and password from the owner · TCP only · IPv4</p>
       <p class="meta">Direct files:
-        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.0/HyperVPN-1.0.0-windows-x64.exe">Windows .exe</a> ·
-        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.0/wintun.dll">wintun.dll</a> ·
-        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.0/HyperVPN-1.0.0-linux-x64">Linux binary</a>
+        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/HyperVPN-1.0.1-windows-x64.exe">Windows .exe</a> ·
+        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/wintun.dll">wintun.dll</a> ·
+        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/HyperVPN-1.0.1-linux-x64">Linux binary</a>
       </p>
     </div>
 
@@ -56,7 +56,7 @@
         <span class="console-title">hvpn-client — online</span>
       </div>
       <div class="console-body">
-        <div class="kv"><span>Relay</span><b>daqn4809aa.ru:2053</b></div>
+        <div class="kv"><span>Relay</span><b class="ok">connected</b></div>
         <div class="kv"><span>Your address</span><b class="ok">10.77.12.34</b></div>
         <div class="kv"><span>Relay RTT</span><b>14 ms</b></div>
         <div class="kv"><span>Limit</span><b>10,000 / 10,000 kbps</b></div>
@@ -90,8 +90,8 @@
     <div class="wrap">
       <div class="section-head">
         <span class="kicker">Connect</span>
-        <h2>Three steps, one password.</h2>
-        <p>Download the archive for your system, start the client, enter the login and the network password. The relay address is already inside.</p>
+        <h2>Two fields, no account.</h2>
+        <p>Download the archive for your system and enter the network name and password from the owner. The relay address is built in, and the login is generated automatically.</p>
       </div>
       <div class="split">
         <div class="panel codecard">
@@ -99,19 +99,19 @@
 <pre><code>1. Extract the whole archive
 2. Keep wintun.dll next to hvpn-client.exe
 3. Run hvpn-client.exe as administrator
-4. Login: your name
-5. Password: from the network owner</code></pre>
+4. Network: from the owner
+5. Password: from the owner</code></pre>
         </div>
         <div class="panel codecard">
           <div class="head"><b>Linux</b><span>Qt 6 required</span></div>
-<pre><code>tar xzf HyperVPN-1.0.0-linux-x64.tar.gz
+<pre><code>tar xzf HyperVPN-1.0.1-linux-x64.tar.gz
 cd linux
 sudo -E ./hvpn-client</code></pre>
         </div>
       </div>
       <div class="steps" style="margin-top:18px">
-        <div class="step"><div><h3>Get the network password</h3><p>The owner gives you the password out of band. It is not stored in the client archive.</p></div></div>
-        <div class="step"><div><h3>Pick a unique login</h3><p>The login is the identity inside the network. The server ties the virtual address to it.</p></div></div>
+        <div class="step"><div><h3>Get the network name and password</h3><p>The owner gives both out of band. They are not stored in the client archive.</p></div></div>
+        <div class="step"><div><h3>Start the client</h3><p>Enter the two fields. The local identity becomes your login automatically.</p></div></div>
         <div class="step"><div><h3>Share your virtual IP</h3><p>Host a game on <code>0.0.0.0</code>, allow the port in the firewall, and send peers <code>10.77.x.y:port</code>.</p></div></div>
       </div>
     </div>

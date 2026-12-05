@@ -1,20 +1,23 @@
-HyperVPN client 1.0.0
+HyperVPN client 1.0.1
 =====================
 
-A private LAN client for small groups. The relay address and port are built
-in:
+A private LAN client for small groups. The relay address is built into the
+client and is not shown in the window.
 
-    daqn4809aa.ru:2053
-    network: main
+You need two values from the network owner:
 
-You need a login and the network password from the network owner.
+    network name
+    network password
+
+The login is generated automatically from the local identity. There is no
+account to create.
 
 WINDOWS
 -------
 1. Extract the entire archive.
 2. Keep wintun.dll next to hvpn-client.exe.
 3. Run hvpn-client.exe as administrator.
-4. Enter a unique login and the network password.
+4. Enter the network name and password.
 5. Press the connect button.
 
 The client creates a virtual adapter named "hvpn" and a route for
@@ -24,7 +27,7 @@ LINUX
 -----
 1. Extract the archive and enter the linux directory.
 2. Run: sudo -E ./hvpn-client
-3. Enter a unique login and the network password.
+3. Enter the network name and password.
 
 The client needs Qt 6 Widgets and libsodium. It creates a TUN interface named
 hvpn0, then drops root privileges back to your user.

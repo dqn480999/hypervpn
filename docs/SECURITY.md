@@ -10,7 +10,7 @@ trusted with the contents of peer packets.
 ## Transport
 
 - TLS 1.3 only.
-- The server presents a certificate for `daqn4809aa.ru`. The client verifies
+- The server presents a certificate for its relay domain. The client verifies
   the chain with the operating system trust store.
 - The preferred key exchange group is `X25519MLKEM768`, a hybrid of X25519
   and ML-KEM-768. If the runtime does not provide it, the connection falls

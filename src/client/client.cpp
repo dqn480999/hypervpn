@@ -79,6 +79,12 @@ static double kbps_to_bps(uint32_t kbps) {
     return static_cast<double>(kbps) * 125.0;
 }
 
+static std::string derive_login(const Identity& id) {
+    std::vector<uint8_t> h;
+    hash_parts(h, {std::span<const uint8_t>(id.pk.data(), id.pk.size())});
+    return "u" + hex_encode(h.data(), 4);
+}
+
 static std::string fingerprint_of(const std::vector<uint8_t>& pk) {
     std::string h = hex_encode(pk.data(), pk.size());
     std::string out;
@@ -104,28 +110,29 @@ bool ClientEngine::start(const ClientConfig& cfg) {
     if (running_) return false;
     if (run_thread_.joinable()) run_thread_.join();
     if (tun_thread_.joinable()) tun_thread_.join();
-    if (cfg.server.empty() || cfg.network.empty() || cfg.login.empty()) return false;
+    if (cfg.server.empty() || cfg.network.empty()) return false;
     cfg_ = cfg;
     limit_up_ = cfg.up_kbps;
     limit_down_ = cfg.down_kbps;
     stop_ = false;
     running_ = true;
-    {
-        std::lock_guard<std::mutex> g(state_mu_);
-        snap_ = ClientSnapshot{};
-        snap_.running = true;
-        snap_.server = cfg.server;
-        snap_.port = cfg.port;
-        snap_.network = cfg.network;
-        snap_.login = cfg.login;
-        snap_.up_kbps = cfg.up_kbps;
-        snap_.down_kbps = cfg.down_kbps;
-        snap_.status = "connecting";
-    }
     known_path_ = cfg_.known_peers_path.empty()
                       ? (config_dir() / "known_peers").string()
                       : cfg_.known_peers_path;
     load_identity();
+    if (cfg_.login.empty()) cfg_.login = derive_login(identity_);
+    {
+        std::lock_guard<std::mutex> g(state_mu_);
+        snap_ = ClientSnapshot{};
+        snap_.running = true;
+        snap_.server = cfg_.server;
+        snap_.port = cfg_.port;
+        snap_.network = cfg_.network;
+        snap_.login = cfg_.login;
+        snap_.up_kbps = cfg_.up_kbps;
+        snap_.down_kbps = cfg_.down_kbps;
+        snap_.status = "connecting";
+    }
     load_known();
     run_thread_ = std::thread([this] { run(); });
     return true;
