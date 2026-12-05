@@ -17,6 +17,9 @@ or protocol.
 The desktop interface is currently in Russian. This documentation is in
 English.
 
+- Website and guide: https://dqn480999.github.io/hypervpn/
+- Downloads: https://github.com/dqn480999/hypervpn/releases
+
 ## Download
 
 | Platform | Package |
