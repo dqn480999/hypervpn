@@ -20,12 +20,12 @@ English.
 
 | Platform | Package |
 | --- | --- |
-| Windows 10/11 x64 | `release/HyperVPN-1.0.1-windows-x64.zip` |
-| Linux x86-64, Qt 6 | `release/HyperVPN-1.0.1-linux-x64.tar.gz` |
+| Windows 10/11 x64 | `release/HyperVPN-1.0.2-windows-x64.zip` |
+| Linux x86-64, Qt 6 | `release/HyperVPN-1.0.2-linux-x64.tar.gz` |
 
-Direct files: [Windows .exe](https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/HyperVPN-1.0.1-windows-x64.exe),
-[wintun.dll](https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/wintun.dll),
-[Linux binary](https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/HyperVPN-1.0.1-linux-x64).
+Direct files: [Windows .exe](https://github.com/dqn480999/hypervpn/releases/download/v1.0.2/HyperVPN-1.0.2-windows-x64.exe),
+[wintun.dll](https://github.com/dqn480999/hypervpn/releases/download/v1.0.2/wintun.dll),
+[Linux binary](https://github.com/dqn480999/hypervpn/releases/download/v1.0.2/HyperVPN-1.0.2-linux-x64).
 
 Every release also has a SHA-256 list. Verify it before running a binary.
 
@@ -42,9 +42,9 @@ Every release also has a SHA-256 list. Verify it before running a binary.
 ### Linux
 
 ```bash
-tar xzf HyperVPN-1.0.1-linux-x64.tar.gz
+tar xzf HyperVPN-1.0.2-linux-x64.tar.gz
 cd linux
-sudo -E ./hvpn-client
+./hvpn-client
 ```
 
 The client needs Qt 6 Widgets and `libsodium`. It creates a TUN interface,
@@ -116,8 +116,8 @@ driver and the normal Windows system DLLs.
 
 ```
 release/
-├── HyperVPN-1.0.1-windows-x64.zip
-├── HyperVPN-1.0.1-linux-x64.tar.gz
+├── HyperVPN-1.0.2-windows-x64.zip
+├── HyperVPN-1.0.2-linux-x64.tar.gz
 ├── SHA256SUMS.txt
 ├── README.txt
 ├── DISCLAIMER.txt

@@ -378,6 +378,27 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         if (std::string(argv[i]) == "--no-tun") no_tun = true;
     }
+    if (!no_tun && geteuid() != 0 &&
+        !qEnvironmentVariableIsSet("HVPN_ELEVATED") &&
+        !qEnvironmentVariableIsSet("HVPN_NO_ELEVATE")) {
+        QStringList args;
+        args << "env"
+             << "DISPLAY=" + qEnvironmentVariable("DISPLAY")
+             << "XAUTHORITY=" + qEnvironmentVariable("XAUTHORITY")
+             << "WAYLAND_DISPLAY=" + qEnvironmentVariable("WAYLAND_DISPLAY")
+             << "XDG_RUNTIME_DIR=" + qEnvironmentVariable("XDG_RUNTIME_DIR")
+             << "HVPN_ELEVATED=1";
+        if (!qEnvironmentVariableIsEmpty("DISPLAY")) args << "QT_QPA_PLATFORM=xcb";
+        args << QCoreApplication::applicationFilePath();
+        for (int i = 1; i < argc; ++i) args << QString::fromLocal8Bit(argv[i]);
+        if (!QProcess::startDetached("pkexec", args)) {
+            QMessageBox::critical(nullptr, "HyperVPN",
+                                  "Для работы нужны права администратора.\n"
+                                  "Запустите приложение через sudo -E или установите pkexec.");
+            return 1;
+        }
+        return 0;
+    }
     crypto_init();
     MainWindow w(no_tun);
     w.show();

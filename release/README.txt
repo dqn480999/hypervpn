@@ -1,4 +1,4 @@
-HyperVPN client 1.0.1
+HyperVPN client 1.0.2
 =====================
 
 A private LAN client for small groups. The relay address is built into the
@@ -26,7 +26,8 @@ The client creates a virtual adapter named "hvpn" and a route for
 LINUX
 -----
 1. Extract the archive and enter the linux directory.
-2. Run: sudo -E ./hvpn-client
+2. Run: ./hvpn-client
+   The client asks for administrator rights through pkexec.
 3. Enter the network name and password.
 
 The client needs Qt 6 Widgets and libsodium. It creates a TUN interface named

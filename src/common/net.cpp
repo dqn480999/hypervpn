@@ -78,6 +78,72 @@ void socket_close(intptr_t fd) {
 #endif
 }
 
+static bool private_v4(uint32_t ip) {
+    return (ip >> 24) == 10 || (ip >> 24) == 127 ||
+           (ip >> 20) == 0xac1 || (ip >> 16) == 0xc0a8 ||
+           (ip >> 16) == 0xa9fe;
+}
+
+bool udp_discover_lan(uint16_t port, std::string& host, int timeout_ms) {
+    net_init();
+    sock_t s = socket(AF_INET, SOCK_DGRAM, 0);
+    if (s == static_cast<sock_t>(-1)) return false;
+    int one = 1;
+    setsockopt(s, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&one), sizeof(one));
+    setsockopt(s, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&one), sizeof(one));
+    unsigned char query[8] = {'H', 'V', 'D', '1', 0, 0, 0, 0};
+    uint64_t salt = mono_ms() ^ (reinterpret_cast<uintptr_t>(&s));
+    for (int i = 0; i < 4; ++i) query[4 + i] = static_cast<unsigned char>(salt >> (i * 8));
+    sockaddr_in broadcast{};
+    broadcast.sin_family = AF_INET;
+    broadcast.sin_port = htons(port);
+    broadcast.sin_addr.s_addr = INADDR_BROADCAST;
+    sendto(s, reinterpret_cast<const char*>(query), sizeof(query), 0,
+           reinterpret_cast<sockaddr*>(&broadcast), sizeof(broadcast));
+    sockaddr_in loop{};
+    loop.sin_family = AF_INET;
+    loop.sin_port = htons(port);
+    loop.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    sendto(s, reinterpret_cast<const char*>(query), sizeof(query), 0,
+           reinterpret_cast<sockaddr*>(&loop), sizeof(loop));
+    bool found = false;
+    uint64_t deadline = mono_ms() + static_cast<uint64_t>(timeout_ms);
+    unsigned char reply[64];
+    while (!found && mono_ms() < deadline) {
+        fd_set rf;
+        FD_ZERO(&rf);
+        FD_SET(s, &rf);
+        timeval tv{};
+        tv.tv_sec = 0;
+        tv.tv_usec = 100000;
+#ifdef HVPN_WINDOWS
+        int sel = select(0, &rf, nullptr, nullptr, &tv);
+#else
+        int sel = select(s + 1, &rf, nullptr, nullptr, &tv);
+#endif
+        if (sel <= 0) continue;
+        sockaddr_in from{};
+#ifdef HVPN_WINDOWS
+        int flen = sizeof(from);
+#else
+        socklen_t flen = sizeof(from);
+#endif
+        int n = recvfrom(s, reinterpret_cast<char*>(reply), sizeof(reply), 0,
+                         reinterpret_cast<sockaddr*>(&from), &flen);
+        if (n < 8) continue;
+        if (std::memcmp(reply, "HVR1", 4) != 0) continue;
+        if (std::memcmp(reply + 4, query + 4, 4) != 0) continue;
+        uint32_t ip = ntohl(from.sin_addr.s_addr);
+        if (!private_v4(ip)) continue;
+        char buf[32] = {};
+        if (!inet_ntop(AF_INET, &from.sin_addr, buf, sizeof(buf))) continue;
+        host = buf;
+        found = true;
+    }
+    socket_close(static_cast<intptr_t>(s));
+    return found;
+}
+
 static void set_timeouts(intptr_t fd, int ms) {
     sock_t s = static_cast<sock_t>(fd);
 #ifdef HVPN_WINDOWS
@@ -469,7 +535,9 @@ std::string TlsConnection::peer_spki_sha256() const {
 }
 
 TlsConnection* TlsConnection::connect(const std::string& host, uint16_t port,
-                                      const TlsClientOptions& opt, std::string& err) {
+                                      const TlsClientOptions& opt, std::string& err,
+                                      const std::string& sni) {
+    std::string verify_host = sni.empty() ? host : sni;
     intptr_t fd = tcp_connect(host, port, 10000, err);
     if (fd < 0) return nullptr;
     ssl_ctx_st* ctx = make_client_ctx(opt, err);
@@ -485,16 +553,16 @@ TlsConnection* TlsConnection::connect(const std::string& host, uint16_t port,
         return nullptr;
     }
     SSL_set_fd(ssl, static_cast<int>(fd));
-    SSL_set_tlsext_host_name(ssl, host.c_str());
+    SSL_set_tlsext_host_name(ssl, verify_host.c_str());
     if (!opt.insecure) {
         unsigned char ipbuf[16];
-        if (inet_pton(AF_INET, host.c_str(), ipbuf) == 1) {
-            X509_VERIFY_PARAM_set1_ip_asc(SSL_get0_param(ssl), host.c_str());
+        if (inet_pton(AF_INET, verify_host.c_str(), ipbuf) == 1) {
+            X509_VERIFY_PARAM_set1_ip_asc(SSL_get0_param(ssl), verify_host.c_str());
         } else {
 #if OPENSSL_VERSION_NUMBER >= 0x40000000L
-            SSL_set1_dnsname(ssl, host.c_str());
+            SSL_set1_dnsname(ssl, verify_host.c_str());
 #else
-            SSL_set1_host(ssl, host.c_str());
+            SSL_set1_host(ssl, verify_host.c_str());
 #endif
         }
     }
@@ -506,7 +574,12 @@ TlsConnection* TlsConnection::connect(const std::string& host, uint16_t port,
         SSL_set_alpn_protos(ssl, wire.data(), static_cast<unsigned int>(wire.size()));
     }
     if (SSL_connect(ssl) != 1) {
-        err = ssl_error_string();
+        std::string e = ssl_error_string();
+        if (e.find("unexpected eof") != std::string::npos ||
+            e.find("unexpected EOF") != std::string::npos) {
+            e = "connection closed during TLS handshake: wrong port or not a HyperVPN relay";
+        }
+        err = e;
         SSL_free(ssl);
         SSL_CTX_free(ctx);
         socket_close(fd);

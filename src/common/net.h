@@ -32,7 +32,8 @@ public:
     intptr_t handle() const { return fd_; }
 
     static TlsConnection* connect(const std::string& host, uint16_t port,
-                                  const TlsClientOptions& opt, std::string& err);
+                                  const TlsClientOptions& opt, std::string& err,
+                                  const std::string& sni = "");
     static TlsConnection* accept(ssl_ctx_st* ctx, intptr_t fd, std::string& err);
     static TlsConnection* handshake(ssl_ctx_st* ctx, intptr_t fd, std::string& err);
 
@@ -72,5 +73,6 @@ intptr_t tcp_listen(const std::string& host, uint16_t port, uint16_t& actual, st
 intptr_t tcp_connect(const std::string& host, uint16_t port, int timeout_ms, std::string& err);
 void socket_close(intptr_t fd);
 std::string socket_error();
+bool udp_discover_lan(uint16_t port, std::string& host, int timeout_ms);
 
 }

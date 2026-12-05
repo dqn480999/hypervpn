@@ -458,6 +458,8 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int show) {
         GetModuleFileNameW(nullptr, exe, static_cast<DWORD>(std::size(exe)));
         HINSTANCE r = ShellExecuteW(nullptr, L"runas", exe, nullptr, nullptr, SW_SHOWNORMAL);
         if (reinterpret_cast<INT_PTR>(r) > 32) return 0;
+        MessageBoxW(nullptr, L"Для работы нужны права администратора.", L"HyperVPN", MB_ICONERROR);
+        return 1;
     }
 
     WNDCLASSEXW wc{};

@@ -251,8 +251,23 @@ std::shared_ptr<ClientEngine::Conn> ClientEngine::connect_and_auth(std::string& 
     topt.ca_file = cfg_.ca_file;
     topt.insecure = cfg_.insecure;
     topt.pin_sha256 = cfg_.pin_sha256;
-    TlsConnection* raw = TlsConnection::connect(cfg_.server, cfg_.port, topt, err);
-    if (!raw) return nullptr;
+    std::vector<std::string> hosts;
+    std::string lan;
+    if (udp_discover_lan(cfg_.port, lan, 350) && !lan.empty()) hosts.push_back(lan);
+    if (hosts.empty() || hosts.front() != cfg_.server) hosts.push_back(cfg_.server);
+    if (cfg_.server != "127.0.0.1" && cfg_.server != "localhost") hosts.push_back("127.0.0.1");
+    TlsConnection* raw = nullptr;
+    std::string last_error;
+    for (const auto& h : hosts) {
+        std::string e;
+        raw = TlsConnection::connect(h, cfg_.port, topt, e, cfg_.server);
+        if (raw) break;
+        last_error = h + ": " + e;
+    }
+    if (!raw) {
+        err = last_error.empty() ? "connection failed" : last_error;
+        return nullptr;
+    }
     std::shared_ptr<TlsConnection> tls(raw);
     FrameDecoder dec;
     Frame f;

@@ -29,7 +29,7 @@
 <main>
   <div class="wrap hero">
     <div>
-      <span class="badge">Client 1.0.1</span>
+      <span class="badge">Client 1.0.2</span>
       <h1>Your private LAN,<br><em>on a relay you control.</em></h1>
       <p class="lede">
         HyperVPN gives a small group of players a shared IPv4 network over the
@@ -38,15 +38,15 @@
         entered; there is no account and no server picker.
       </p>
       <div class="actions">
-        <a class="btn primary" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.1-windows-x64.zip">Download for Windows</a>
-        <a class="btn ghost" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.1-linux-x64.tar.gz">Download for Linux</a>
+        <a class="btn primary" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.2-windows-x64.zip">Download for Windows</a>
+        <a class="btn ghost" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.2-linux-x64.tar.gz">Download for Linux</a>
         <a class="btn ghost" href="docs.html">Read the guide</a>
       </div>
       <p class="meta">Network name and password from the owner · TCP only · IPv4</p>
       <p class="meta">Direct files:
-        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/HyperVPN-1.0.1-windows-x64.exe">Windows .exe</a> ·
-        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/wintun.dll">wintun.dll</a> ·
-        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.1/HyperVPN-1.0.1-linux-x64">Linux binary</a>
+        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.2/HyperVPN-1.0.2-windows-x64.exe">Windows .exe</a> ·
+        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.2/wintun.dll">wintun.dll</a> ·
+        <a href="https://github.com/dqn480999/hypervpn/releases/download/v1.0.2/HyperVPN-1.0.2-linux-x64">Linux binary</a>
       </p>
     </div>
 
@@ -81,7 +81,7 @@
         <div class="card"><div class="icon">03</div><h3>Encrypted peers</h3><p>Game packets are encrypted end to end. The relay forwards ciphertext and cannot read the payload.</p></div>
         <div class="card"><div class="icon">04</div><h3>Useful limits</h3><p>Upload and download caps keep one transfer from saturating the relay. The default is enough for games.</p></div>
         <div class="card"><div class="icon">05</div><h3>Windows and Linux</h3><p>Win32 with Wintun on Windows. Qt 6 with the kernel TUN driver on Linux. The same protocol on both.</p></div>
-        <div class="card"><div class="icon">06</div><h3>Reconnect</h3><p>A dropped session retries with backoff. The virtual interface survives transient relay restarts.</p></div>
+        <div class="card"><div class="icon">06</div><h3>Self-configuring</h3><p>The client asks for administrator rights, creates the adapter and routes, and finds the relay on the local network automatically.</p></div>
       </div>
     </div>
   </section>
@@ -104,9 +104,10 @@
         </div>
         <div class="panel codecard">
           <div class="head"><b>Linux</b><span>Qt 6 required</span></div>
-<pre><code>tar xzf HyperVPN-1.0.1-linux-x64.tar.gz
+<pre><code>tar xzf HyperVPN-1.0.2-linux-x64.tar.gz
 cd linux
-sudo -E ./hvpn-client</code></pre>
+./hvpn-client</code></pre>
+      <p class="meta" style="margin-top:10px">The client asks for administrator rights automatically.</p>
         </div>
       </div>
       <div class="steps" style="margin-top:18px">

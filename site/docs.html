@@ -66,10 +66,10 @@ login:    generated automatically</code></pre>
 
       <h2 id="linux">Linux install</h2>
       <p>Requires an x86-64 system, Qt 6 Widgets, libsodium, and root access for the TUN setup.</p>
-<pre><code>tar xzf HyperVPN-1.0.1-linux-x64.tar.gz
+<pre><code>tar xzf HyperVPN-1.0.2-linux-x64.tar.gz
 cd linux
-sudo -E ./hvpn-client</code></pre>
-      <p><code>-E</code> keeps the display session variables. After the interface and routes are ready, the client drops privileges back to the invoking user when <code>SUDO_UID</code> is present.</p>
+./hvpn-client</code></pre>
+      <p>The client asks for administrator rights at startup through pkexec. If polkit is unavailable, run <code>sudo -E ./hvpn-client</code>. After the interface and routes are ready, privileges are dropped back to the invoking user.</p>
       <div class="note">The interface is named <code>hvpn0</code>. It is not persistent and disappears when the client exits.</div>
 
       <h2 id="login">Network and password</h2>

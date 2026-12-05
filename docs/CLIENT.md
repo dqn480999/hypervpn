@@ -33,14 +33,14 @@ Requirements: x86-64 Linux, Qt 6 Widgets, libsodium, and root access for the
 TUN setup.
 
 ```bash
-tar xzf HyperVPN-1.0.1-linux-x64.tar.gz
+tar xzf HyperVPN-1.0.2-linux-x64.tar.gz
 cd linux
-sudo -E ./hvpn-client
+./hvpn-client
 ```
 
-`-E` keeps `DISPLAY`, `XAUTHORITY`, and the user session variables. After the
-interface and routes are ready, the client drops privileges to the invoking
-user when `SUDO_UID` is available.
+The client asks for administrator rights at startup through pkexec. If the
+system has no polkit agent, run `sudo -E ./hvpn-client`. After the interface
+and routes are ready, the client drops privileges to the invoking user.
 
 The interface is named `hvpn0`. The client adds `10.77.0.0/16` and a route for
 limited broadcast through the tunnel.
