@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HyperVPN — private LAN for small groups</title>
+<meta name="description" content="A fixed, self-hosted relay client for playing on a private virtual LAN. Windows and Linux.">
+<meta name="theme-color" content="#070b10">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.svg" alt="">
+      <span>Hyper<b>VPN</b></span>
+    </a>
+    <nav class="links">
+      <a href="#features">Features</a>
+      <a href="#connect">Connect</a>
+      <a href="docs.html">Documentation</a>
+      <a href="#security">Security</a>
+      <a class="nav-cta" href="https://github.com/dqn480999/hypervpn">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <span class="badge">Client 1.0.0</span>
+      <h1>Your private LAN,<br><em>on a relay you control.</em></h1>
+      <p class="lede">
+        HyperVPN gives a small group of players a shared IPv4 network over the
+        internet. One fixed relay, virtual addresses, encrypted peer traffic,
+        and a plain desktop window. No server picker, no accounts, no extra
+        services.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.0-windows-x64.zip">Download for Windows</a>
+        <a class="btn ghost" href="https://github.com/dqn480999/hypervpn/releases/latest/download/HyperVPN-1.0.0-linux-x64.tar.gz">Download for Linux</a>
+        <a class="btn ghost" href="docs.html">Read the guide</a>
+      </div>
+      <p class="meta">Relay <code>daqn4809aa.ru:2053</code> · network <code>main</code> · TCP only · IPv4</p>
+    </div>
+
+    <div class="panel console" aria-label="Example client state">
+      <div class="console-top">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="console-title">hvpn-client — online</span>
+      </div>
+      <div class="console-body">
+        <div class="kv"><span>Relay</span><b>daqn4809aa.ru:2053</b></div>
+        <div class="kv"><span>Your address</span><b class="ok">10.77.12.34</b></div>
+        <div class="kv"><span>Relay RTT</span><b>14 ms</b></div>
+        <div class="kv"><span>Limit</span><b>10,000 / 10,000 kbps</b></div>
+        <div style="height:14px"></div>
+        <div class="peerline"><span>alice</span><span class="ip">10.77.48.9</span><span class="ping">18 ms</span></div>
+        <div class="peerline"><span>bob</span><span class="ip">10.77.90.211</span><span class="ping">23 ms</span></div>
+        <div class="peerline"><span>carol</span><span class="ip">10.77.151.7</span><span class="ping">31 ms</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Features</span>
+        <h2>Small network, few moving parts.</h2>
+        <p>The client is built for one group and one relay. That keeps the setup short and the behaviour predictable.</p>
+      </div>
+      <div class="grid g3">
+        <div class="card"><div class="icon">01</div><h3>Fixed endpoint</h3><p>The server and port are compiled in. There is nothing to misconfigure and no region list to choose from.</p></div>
+        <div class="card"><div class="icon">02</div><h3>Virtual IPv4</h3><p>Every member gets a stable <code>10.77.x.y</code> address. Hosts share that address with the group.</p></div>
+        <div class="card"><div class="icon">03</div><h3>Encrypted peers</h3><p>Game packets are encrypted end to end. The relay forwards ciphertext and cannot read the payload.</p></div>
+        <div class="card"><div class="icon">04</div><h3>Useful limits</h3><p>Upload and download caps keep one transfer from saturating the relay. The default is enough for games.</p></div>
+        <div class="card"><div class="icon">05</div><h3>Windows and Linux</h3><p>Win32 with Wintun on Windows. Qt 6 with the kernel TUN driver on Linux. The same protocol on both.</p></div>
+        <div class="card"><div class="icon">06</div><h3>Reconnect</h3><p>A dropped session retries with backoff. The virtual interface survives transient relay restarts.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="connect">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Connect</span>
+        <h2>Three steps, one password.</h2>
+        <p>Download the archive for your system, start the client, enter the login and the network password. The relay address is already inside.</p>
+      </div>
+      <div class="split">
+        <div class="panel codecard">
+          <div class="head"><b>Windows</b><span>PowerShell or Explorer</span></div>
+<pre><code>1. Extract the whole archive
+2. Keep wintun.dll next to hvpn-client.exe
+3. Run hvpn-client.exe as administrator
+4. Login: your name
+5. Password: from the network owner</code></pre>
+        </div>
+        <div class="panel codecard">
+          <div class="head"><b>Linux</b><span>Qt 6 required</span></div>
+<pre><code>tar xzf HyperVPN-1.0.0-linux-x64.tar.gz
+cd linux
+sudo -E ./hvpn-client</code></pre>
+        </div>
+      </div>
+      <div class="steps" style="margin-top:18px">
+        <div class="step"><div><h3>Get the network password</h3><p>The owner gives you the password out of band. It is not stored in the client archive.</p></div></div>
+        <div class="step"><div><h3>Pick a unique login</h3><p>The login is the identity inside the network. The server ties the virtual address to it.</p></div></div>
+        <div class="step"><div><h3>Share your virtual IP</h3><p>Host a game on <code>0.0.0.0</code>, allow the port in the firewall, and send peers <code>10.77.x.y:port</code>.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="security">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Security</span>
+        <h2>The relay routes. It does not read.</h2>
+        <p>Transport and peer encryption use standard primitives. The relay forwards opaque packets and enforces access policy.</p>
+      </div>
+      <div class="spec">
+        <div class="card"><div class="k">Transport</div><div class="v">TLS 1.3</div></div>
+        <div class="card"><div class="k">Key exchange</div><div class="v">X25519 + ML-KEM-768</div></div>
+        <div class="card"><div class="k">Peer cipher</div><div class="v">XChaCha20-Poly1305</div></div>
+        <div class="card"><div class="k">Identity</div><div class="v">Ed25519</div></div>
+        <div class="card"><div class="k">Password</div><div class="v">Argon2id</div></div>
+        <div class="card"><div class="k">Replay</div><div class="v">64-bit window</div></div>
+        <div class="card"><div class="k">Peer pinning</div><div class="v">TOFU</div></div>
+        <div class="card"><div class="k">Limits</div><div class="v">Server enforced</div></div>
+      </div>
+      <div class="notice" style="margin-top:18px">
+        <b>What the relay sees:</b> external IP addresses, logins, virtual IPs, connection times, packet sizes, and traffic volume. It does not see game payloads. No system can protect a compromised device or promise complete anonymity.
+      </div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Speed</span>
+        <h2>Limits that stay out of the game.</h2>
+        <p>The default is 10,000 kbps in each direction. Game traffic is usually below 1,000 kbps, so the cap rarely matters in play.</p>
+      </div>
+      <div class="split">
+        <div class="panel" style="padding:8px 16px">
+          <table class="table">
+            <thead><tr><th>Use</th><th>Suggested kbps</th></tr></thead>
+            <tbody>
+              <tr><td>One game and voice</td><td>5,000</td></tr>
+              <tr><td>Several games</td><td>10,000</td></tr>
+              <tr><td>File transfer</td><td>25,000</td></tr>
+              <tr><td>Server maximum only</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>One cap, two places</h3>
+          <p style="margin-bottom:12px">The client applies the value you choose. The relay applies the network maximum. Traffic uses the smaller of the two, and a modified client cannot raise the server policy.</p>
+          <p>The relay also limits login attempts per address and sessions per address.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="disclaimer">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">Responsibility</span>
+        <h2>Use at your own risk.</h2>
+      </div>
+      <div class="notice">
+        <b>No warranty.</b> The software is provided as is. The authors and the relay operator are not responsible for data loss, game or account bans, outages, lag, hardware damage, or any other loss caused by use or misuse. You must follow the laws of your country and the rules of every game or service you use. See <a href="docs.html#disclaimer">the full disclaimer</a>.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><span>Hyper<b>VPN</b></span></a>
+      <p style="margin:10px 0 0;max-width:320px">A fixed relay client for small private groups. Windows and Linux.</p>
+    </div>
+    <div class="cols">
+      <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#security">Security</a></li><li><a href="#limits">Speed limits</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="docs.html">Client guide</a></li><li><a href="docs.html#troubleshooting">Troubleshooting</a></li><li><a href="docs.html#build">Build</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/dqn480999/hypervpn">GitHub</a></li><li><a href="https://github.com/dqn480999/hypervpn/releases">Releases</a></li><li><a href="docs.html#disclaimer">Disclaimer</a></li></ul></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

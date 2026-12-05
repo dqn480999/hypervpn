@@ -1,0 +1,22 @@
+DISCLAIMER
+
+HyperVPN is provided "as is", without warranty of any kind, express or
+implied, including but not limited to the warranties of merchantability,
+fitness for a particular purpose, and non-infringement.
+
+The authors, contributors, and the relay operator do not accept liability for:
+
+- loss of data, saves, configurations, or accounts;
+- bans, suspensions, or other sanctions from games, platforms, or services;
+- interruptions, lag, packet loss, or inability to connect;
+- damage to hardware, software, or networks;
+- direct, indirect, incidental, special, or consequential damages;
+- unlawful use by any user.
+
+You use the software at your own risk. You are responsible for complying with
+the laws of your country, the rules of every game or service you use, keeping
+your credentials private, and the content you transmit.
+
+The relay sees connection metadata but not the contents of peer packets. No
+system can promise complete anonymity or complete protection against a
+compromised device.

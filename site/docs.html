@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentation — HyperVPN</title>
+<meta name="description" content="Install, connect, and troubleshoot the HyperVPN desktop client.">
+<meta name="theme-color" content="#070b10">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><span>Hyper<b>VPN</b></span></a>
+    <nav class="links">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#connect">Connect</a>
+      <a href="docs.html">Documentation</a>
+      <a class="nav-cta" href="https://github.com/dqn480999/hypervpn">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="docs-hero">
+    <span class="kicker">Documentation</span>
+    <h1>Client guide</h1>
+    <p class="lede" style="margin-bottom:0">Everything needed to install the client, join the network, and host a game. The server address and port are fixed in the client.</p>
+  </div>
+
+  <div class="docs-layout">
+    <aside class="toc">
+      <h4>Contents</h4>
+      <a href="#settings">Server settings</a>
+      <a href="#windows">Windows install</a>
+      <a href="#linux">Linux install</a>
+      <a href="#login">Login and password</a>
+      <a href="#peers">Peers and addresses</a>
+      <a href="#limits">Speed limits</a>
+      <a href="#hosting">Hosting a game</a>
+      <a href="#security">Security</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#build">Build from source</a>
+      <a href="#disclaimer">Disclaimer</a>
+    </aside>
+
+    <article class="doc">
+      <h2 id="settings">Server settings</h2>
+      <p>The client is built for one relay. There is no server list and no port field.</p>
+<pre><code>host:    daqn4809aa.ru
+port:    2053
+network: main
+transport: TCP</code></pre>
+      <p>If the relay moves, the operator publishes a new client build. Do not use a client from an untrusted source.</p>
+
+      <h2 id="windows">Windows install</h2>
+      <p>Requires Windows 10 or 11, 64-bit, and administrator rights.</p>
+      <ol>
+        <li>Extract the entire archive. Keep <code>wintun.dll</code> next to <code>hvpn-client.exe</code>.</li>
+        <li>Run <code>hvpn-client.exe</code> and accept the Windows elevation prompt.</li>
+        <li>Enter a unique login and the network password.</li>
+        <li>Press the connect button.</li>
+      </ol>
+      <p>The client creates an adapter named <code>hvpn</code>, assigns your <code>10.77.x.y</code> address, and routes <code>10.77.0.0/16</code> through it. Closing the client removes the adapter and its routes.</p>
+
+      <h2 id="linux">Linux install</h2>
+      <p>Requires an x86-64 system, Qt 6 Widgets, libsodium, and root access for the TUN setup.</p>
+<pre><code>tar xzf HyperVPN-1.0.0-linux-x64.tar.gz
+cd linux
+sudo -E ./hvpn-client</code></pre>
+      <p><code>-E</code> keeps the display session variables. After the interface and routes are ready, the client drops privileges back to the invoking user when <code>SUDO_UID</code> is present.</p>
+      <div class="note">The interface is named <code>hvpn0</code>. It is not persistent and disappears when the client exits.</div>
+
+      <h2 id="login">Login and password</h2>
+      <p>The login is your identity inside the network. Use letters, digits, <code>_</code>, <code>-</code>, or <code>.</code>, up to 32 characters. It must be unique.</p>
+      <p>The password is the network password from the operator. It crosses the network only inside TLS and is never written to the local settings file. The server stores an Argon2id hash, not the password.</p>
+
+      <h2 id="peers">Peers and addresses</h2>
+      <p>After connecting, the client shows your virtual address and the current peer list. The table contains the peer login, virtual IP, round-trip time, bytes received and sent, and a short identity fingerprint.</p>
+      <p>A red row means the peer's identity key changed since the first contact. Do not send data to that peer until you confirm the change through another channel. Delete the local <code>known_peers</code> entry only after confirmation.</p>
+      <p>Local data locations:</p>
+      <table class="table">
+        <thead><tr><th>System</th><th>Path</th></tr></thead>
+        <tbody>
+          <tr><td>Windows</td><td>%APPDATA%\hvpn</td></tr>
+          <tr><td>Linux</td><td>~/.config/hvpn</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="limits">Speed limits</h2>
+      <p>Two fields set upload and download in kbps. The client applies the chosen value and the relay applies the network maximum. The effective rate is the smaller one. A value of <code>0</code> means "up to the server maximum".</p>
+      <table class="table">
+        <thead><tr><th>Use</th><th>Suggested kbps</th></tr></thead>
+        <tbody>
+          <tr><td>One game and voice chat</td><td>5,000</td></tr>
+          <tr><td>Several games or a large update</td><td>10,000-25,000</td></tr>
+          <tr><td>Server policy only</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <p>The default is 10,000 kbps in each direction. A typical game session uses well under 1,000 kbps.</p>
+
+      <h2 id="hosting">Hosting a game</h2>
+      <ol>
+        <li>Start the game server and allow its port through the host firewall.</li>
+        <li>Find your virtual IP in the client.</li>
+        <li>Give other members <code>10.77.x.y:port</code>.</li>
+        <li>If the game can bind to <code>0.0.0.0</code>, prefer that over <code>127.0.0.1</code>.</li>
+      </ol>
+      <p>LAN discovery through broadcast is not guaranteed for every game and operating system. Direct connection by virtual IP is the reliable path.</p>
+
+      <h2 id="security">Security</h2>
+      <p>The relay and peers use standard cryptographic primitives:</p>
+      <ul>
+        <li>TLS 1.3 with a verified certificate and a hybrid <code>X25519MLKEM768</code> key exchange when available.</li>
+        <li>End-to-end peer encryption with X25519 and ML-KEM-768, then XChaCha20-Poly1305 per packet.</li>
+        <li>Ed25519 identities. Peers pin keys on first contact and warn on change.</li>
+        <li>Argon2id password hash, per-IP login limits, and a cap on sessions per IP.</li>
+        <li>Replay protection with a 64-bit sliding window.</li>
+      </ul>
+      <p>The relay forwards ciphertext and cannot read game packets. It still enforces authentication and speed limits. A modified client cannot raise the server-side cap.</p>
+
+      <h2 id="privacy">Privacy</h2>
+      <p>The relay observes external IP addresses, logins, assigned virtual IPs, connection times, packet sizes, and traffic volume. It does not see game payloads or the network password. The project does not promise anonymity and does not defend against a compromised device or a volumetric denial of service.</p>
+
+      <h2 id="troubleshooting">Troubleshooting</h2>
+      <h3>The client cannot reach the server</h3>
+<pre><code>nc -vz daqn4809aa.ru 2053</code></pre>
+      <p>If this fails from another network, the relay is stopped or TCP 2053 is not forwarded.</p>
+      <h3>TLS errors</h3>
+      <p>Check the system date and time, update the certificate store, and confirm the domain resolves to the relay. A "wrong version number" error usually means another service is listening on the port.</p>
+      <h3>Windows adapter errors</h3>
+      <p><code>wintun.dll not found</code>: extract the whole archive. <code>WintunCreateAdapter failed</code>: run as administrator and close other copies of the client.</p>
+      <h3>Linux interface errors</h3>
+      <p><code>open /dev/net/tun: Permission denied</code>: run with <code>sudo -E</code>. <code>ip addr failed</code>: install iproute2.</p>
+      <h3>Peers appear offline</h3>
+      <p>The relay removes a peer after 45 seconds without traffic. A strict firewall can prevent keepalives. Try another network.</p>
+
+      <h2 id="build">Build from source</h2>
+      <h3>Linux</h3>
+<pre><code>sudo apt install build-essential cmake pkg-config libsodium-dev libssl-dev qt6-base-dev
+./scripts/build-linux-client.sh</code></pre>
+      <h3>Windows cross-build</h3>
+<pre><code>sudo apt install g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64 unzip perl
+./scripts/build-deps-windows.sh
+./scripts/build-windows-client.sh
+./scripts/fetch-wintun.sh</code></pre>
+      <p>The Windows build is static apart from Windows system DLLs. <code>wintun.dll</code> is a separate driver and must be shipped next to the executable.</p>
+
+      <h2 id="disclaimer">Disclaimer</h2>
+      <p>The software is provided "as is", without warranty of any kind. The authors and the relay operator are not liable for data loss, game or account bans, service interruptions, lag, hardware damage, or any other loss caused by use or misuse.</p>
+      <p>You are responsible for complying with the laws of your country and the rules of every game or service you use, for keeping your credentials private, and for the content you transmit.</p>
+      <p>No system can promise complete anonymity or complete protection against a compromised device. Do not use this software where the law requires a regulated service.</p>
+    </article>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div><a class="brand" href="index.html"><img src="assets/logo.svg" alt=""><span>Hyper<b>VPN</b></span></a></div>
+    <div class="cols">
+      <div><h4>Product</h4><ul><li><a href="index.html">Overview</a></li><li><a href="docs.html">Documentation</a></li><li><a href="docs.html#disclaimer">Disclaimer</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/dqn480999/hypervpn">GitHub</a></li><li><a href="https://github.com/dqn480999/hypervpn/releases">Releases</a></li></ul></div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

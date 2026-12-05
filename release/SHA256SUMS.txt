@@ -1,0 +1,5 @@
+20a6b5c44ae91f73634ffe44e85630c2e644754c51f3989db187ffcdd2a279ba  HyperVPN-1.0.0-windows-x64.zip
+0f2e61fde9fe70043bce153dd329a1c9f64b5969f2ffd1ee9bf1bf99913a8a84  HyperVPN-1.0.0-linux-x64.tar.gz
+c54ed105f95e88e56be522646c6c8c28c5eba8332294bf8e2d6ccd01a19bf828  windows/hvpn-client.exe
+e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce  windows/wintun.dll
+5727d597c8aa69873bd8b9f82eda4a7f2555f952df200e65503652c69141cb29  linux/hvpn-client
