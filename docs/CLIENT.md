@@ -93,7 +93,7 @@ The default is 10,000 kbps. A game session usually uses far less than
    firewall.
 2. Find your virtual IP in the client.
 3. Send that IP and the game port to the other members.
-4. They connect to `10.77.x.y:<port>`.
+4. They connect to your virtual IP and the game port.
 
 LAN discovery through broadcast is not guaranteed on every game and operating
 system. Direct connection by virtual IP is the reliable path.

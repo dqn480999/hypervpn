@@ -36,7 +36,7 @@ USING THE NETWORK
 -----------------
 The client shows your virtual address, for example 10.77.12.34. To connect to
 a game hosted by another member, use that member's virtual address and the
-game port: 10.77.x.y:port.
+game port: use your virtual IP and the game's port.
 
 The default speed limit is 10,000 kbps up and down. For games 5,000-10,000
 kbps is enough. A value of 0 means "up to the server maximum".
